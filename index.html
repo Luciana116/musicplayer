@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <style>
+:root {
+    --accent: #ff4a7a;
+    --bg-dark: #121212;
+    --text-main: #ffffff;
+    --text-dim: #b3b3b3;
+}
+
+body {
+    background: #000;
+    color: var(--text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* PLAYER CONTAINER - Ridotto a 250px */
+.player-mobile {
+    background: linear-gradient(180deg, #222 0%, #121212 100%);
+    width: 250px;
+    height: 520px; /* Altezza proporzionale */
+    border-radius: 30px;
+    padding: 15px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 4px solid #282828;
+    overflow: hidden;
+}
+
+/* COVER - Dimensioni ridotte */
+.cover-container {
+    width: 140px;
+    height: 140px;
+    margin-top: 10px;
+}
+
+.cover-container img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #282828;
+    box-shadow: 0 0 15px rgba(255, 74, 122, 0.2);
+}
+
+.spin {
+    animation: rotate 8s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* INFO BRANO - Font scalati */
+.track-info {
+    text-align: center;
+    margin: 15px 0 10px 0;
+    width: 100%;
+}
+
+.artist-name {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.track-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* CONTROLLI - Più compatti */
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+}
+
+.btn-play {
+    width: 45px;
+    height: 45px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+}
+
+/* PROGRESS BAR */
+.progress-area {
+    width: 90%;
+    margin-bottom: 15px;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 4px;
+    background: #333;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+.time-stamps {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 5px;
+}
+
+/* PLAYLIST SCROLLABILE */
+.playlist-container {
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.03);
+    border-radius: 15px;
+    padding: 5px;
+    margin-bottom: 10px;
+}
+
+.playlist-container::-webkit-scrollbar { width: 3px; }
+.playlist-container::-webkit-scrollbar-thumb { background: #444; }
+
+.playlist-item {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 2px;
+}
+
+.playlist-item:hover { background: rgba(255,255,255,0.05); }
+.playlist-item.active { background: rgba(255, 74, 122, 0.15); }
+
+.item-num { width: 18px; color: var(--text-dim); font-size: 10px; }
+.item-title { flex: 1; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* VOLUME */
+.volume-container {
+    width: 90%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+}
+
+#volumeSlider {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 3px;
+    cursor: pointer;
+}
+
+.vol-icon { font-size: 12px; }
+</style>
+
+<div class="player-mobile">
+    <div class="cover-container">
+        <img id="coverImg" src="" alt="Cover">
+    </div>
+
+    <div class="track-info">
+        <div class="artist-name">Amnesia</div>
+        <div class="track-title" id="title">Loading...</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="prevSong()">⏮</button>
+        <button class="btn btn-play" id="playBtn" onclick="playPause()">▶</button>
+        <button class="btn" onclick="nextSong()">⏭</button>
+    </div>
+
+    <div class="progress-area">
+        <div class="progress-bar-container" id="progressContainer">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="time-stamps">
+            <span id="current">0:00</span>
+            <span id="duration">0:00</span>
+        </div>
+    </div>
+
+    <div class="playlist-container" id="playlistList"></div>
+
+    <div class="volume-container">
+        <span class="vol-icon">🔈</span>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+        <span class="vol-icon">🔊</span>
+    </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+    {title:"Adrenaline Skin", src:"https://od.lk/s/NDVfNjM5NDU0MjFf/Adrenaline2.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Midnight Circus", src:"https://od.lk/s/NDVfNjQxMTkxNTlf/Midnight%20Circus.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Bitter on My Tongue", src:"https://od.lk/s/NDVfNjM5NDU0MDNf/Bitter%20on%20My%20Tongue.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Glass and Silence", src:"https://od.lk/s/NDVfNjM5NDU0MDdf/Glass%20and%20Silence.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Burn Me Back to Life", src:"https://od.lk/s/NDVfNjM5NDU0MjJf/Burn%20Me%20Back%20to%20Life%20%281%29.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Just This Fever", src:"https://od.lk/s/NDVfNjM5NDU0MDhf/Just%20This%20Fever.mp3", cover:"https://i.imgur.com/DAQXhC2.png"},
+    {title:"Red Queen", src:"https://od.lk/s/NDVfNjM5NDUzMTBf/Red%20Queen%20Rising.mp3", cover:"https://i.imgur.com/DAQXhC2.png"}
+];
+
+let index = 0;
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const playBtn = document.getElementById("playBtn");
+const progressBar = document.getElementById("progressBar");
+const progressContainer = document.getElementById("progressContainer");
+const cover = document.getElementById("coverImg");
+const volumeSlider = document.getElementById("volumeSlider");
+const playlistList = document.getElementById("playlistList");
+const current = document.getElementById("current");
+const duration = document.getElementById("duration");
+
+function createPlaylist() {
+    playlistList.innerHTML = "";
+    songs.forEach((song, i) => {
+        const item = document.createElement("div");
+        item.classList.add("playlist-item");
+        if(i === index) item.classList.add("active");
+        item.onclick = () => selectSong(i);
+        item.innerHTML = `<span class="item-num">${i+1}</span><span class="item-title">${song.title}</span>`;
+        playlistList.appendChild(item);
+    });
+}
+
+function loadSong() {
+    audio.src = songs[index].src;
+    title.innerText = songs[index].title;
+    cover.src = songs[index].cover;
+    createPlaylist();
+}
+
+function playPause() {
+    if(audio.paused) {
+        audio.play();
+        playBtn.innerText = "⏸";
+        cover.classList.add("spin");
+    } else {
+        audio.pause();
+        playBtn.innerText = "▶";
+        cover.classList.remove("spin");
+    }
+}
+
+function selectSong(i) {
+    index = i;
+    loadSong();
+    playPauseOnLoad();
+}
+
+function nextSong() {
+    index = (index + 1) % songs.length;
+    loadSong();
+    playPauseOnLoad();
+}
+
+function prevSong() {
+    index = (index - 1 + songs.length) % songs.length;
+    loadSong();
+    playPauseOnLoad();
+}
+
+function playPauseOnLoad() {
+    audio.play().then(() => {
+        playBtn.innerText = "⏸";
+        cover.classList.add("spin");
+    }).catch(() => {
+        playBtn.innerText = "▶";
+        cover.classList.remove("spin");
+    });
+}
+
+audio.addEventListener("timeupdate", () => {
+    if(audio.duration){
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressBar.style.width = percent + "%";
+        current.innerText = formatTime(audio.currentTime);
+    }
+});
+
+audio.addEventListener("loadedmetadata", () => {
+    duration.innerText = formatTime(audio.duration);
+});
+
+progressContainer.addEventListener("click", (e) => {
+    const width = progressContainer.clientWidth;
+    const clickX = e.offsetX;
+    audio.currentTime = (clickX / width) * audio.duration;
+});
+
+volumeSlider.addEventListener("input", () => {
+    audio.volume = volumeSlider.value;
+});
+
+function formatTime(time) {
+    let min = Math.floor(time / 60);
+    let sec = Math.floor(time % 60);
+    return min + ":" + (sec < 10 ? "0" + sec : sec);
+}
+
+audio.addEventListener("ended", nextSong);
+
+loadSong();
+playPauseOnLoad();
+</script>
+    
+  </body>
+  
+</html>
